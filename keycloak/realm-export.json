@@ -1,6 +1,16 @@
 {
     "realm": "reports-realm",
     "enabled": true,
+    "accessTokenLifespan": 120,
+    "otpPolicyType": "totp",
+    "otpPolicyAlgorithm": "HmacSHA1",
+    "otpPolicyPeriod": 30,
+    "otpPolicyDigits": 6,
+    "otpPolicyLookAheadWindow": 1,
+    "otpSupportedApplications": [
+      "FreeOTP",
+      "Google Authenticator"
+    ],
     "roles": {
       "realm": [
         {
@@ -114,16 +124,60 @@
         "clientId": "reports-frontend",
         "enabled": true,
         "publicClient": true,
-        "redirectUris": ["http://localhost:3000/*"],
-        "webOrigins": ["http://localhost:3000"],
-        "directAccessGrantsEnabled": true
+        "standardFlowEnabled": true,
+        "implicitFlowEnabled": false,
+        "directAccessGrantsEnabled": false,
+        "attributes": {
+          "pkce.code.challenge.method": "S256"
+        },
+        "redirectUris": [
+          "http://localhost:3000/*",
+          "http://localhost:8000/auth/callback",
+          "http://localhost:8000/*"
+        ],
+        "webOrigins": [
+          "http://localhost:3000",
+          "http://localhost:8000"
+        ]
       },
       {
         "clientId": "reports-api",
         "enabled": true,
         "clientAuthenticatorType": "client-secret",
-        "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq", 
+        "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq",
         "bearerOnly": true
+      }
+    ],
+    "identityProviders": [
+      {
+        "alias": "yandex",
+        "displayName": "Yandex ID",
+        "providerId": "oidc",
+        "enabled": false,
+        "storeToken": true,
+        "trustEmail": true,
+        "firstBrokerLoginFlowAlias": "first broker login",
+        "linkOnly": false,
+        "config": {
+          "clientId": "yandex-id-client",
+          "clientSecret": "yandex-id-secret-123",
+          "authorizationUrl": "https://oauth.yandex.ru/authorize",
+          "tokenUrl": "https://oauth.yandex.ru/token",
+          "userInfoUrl": "https://login.yandex.ru/info",
+          "defaultScope": "login:email login:info",
+          "prompt": "consent"
+        }
+      }
+    ],
+    "components": {},
+    "requiredActions": [
+      {
+        "alias": "CONFIGURE_TOTP",
+        "name": "Configure OTP",
+        "providerId": "CONFIGURE_TOTP",
+        "enabled": true,
+        "defaultAction": true,
+        "priority": 10
       }
     ]
   }
